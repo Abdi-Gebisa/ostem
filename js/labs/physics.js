@@ -1,48 +1,32 @@
 import {control as c,line,text,circle,axes} from "./shared.js";
 const newton={title:"Newton's Second Law",category:"Mechanics",objective:"Investigate how the net force and mass of an object affect its acceleration.",theory:"Newton's second law states that the net force on an object equals its mass multiplied by its acceleration. In this idealized model, friction is ignored.",formula:"F = ma  |  a = F ÷ m",challenge:"Keep mass constant and double the force. What happens to acceleration? Then keep force constant and double the mass.",controls:[c("Applied force",20,0,100,1," N"),c("Cart mass",5,1,30,1," kg")],draw(ctx,cv,v){let F=v[0].value,m=v[1].value,a=F/m;text(ctx,"FORCE AND ACCELERATION",35,42,15,"#0b8f84");line(ctx,50,315,850,315,"#9eb1bc",3);ctx.fillStyle="#d4e5eb";ctx.fillRect(80,250,740,65);ctx.fillStyle="#237b98";ctx.fillRect(370,205,150,85);circle(ctx,400,300,16,"#183b56");circle(ctx,490,300,16,"#183b56");line(ctx,520,245,520+Math.min(F*2,240),245,"#e78b35",7);text(ctx,`F = ${F} N`,530,220,18,"#c87522");text(ctx,`m = ${m} kg`,375,235,15,"#fff");text(ctx,`a = ${a.toFixed(2)} m/s²`,35,100,25,"#087f75");text(ctx,"The force arrow grows as applied force increases.",35,385,14,"#607486");},readout(v){let a=v[0].value/v[1].value;return `<strong>Calculated results</strong>Acceleration: ${a.toFixed(2)} m/s²<br>Net force: ${v[0].value} N<br>Mass: ${v[1].value} kg`;},caption:"Idealized cart model; friction is neglected."};
-const projectile={title:"Projectile Motion",category:"Mechanics",objective:"Explore how launch speed and angle affect the path and range of a projectile.",theory:"For ideal projectile motion, horizontal velocity is constant while vertical motion is accelerated by gravity. Air resistance is neglected.",formula:"x = v₀ cosθ · t  |  y = v₀ sinθ · t − ½gt²",challenge:"Try 30°, 45° and 60° with the same launch speed. Which angle gives the greatest range in this ideal model?",controls:[c("Launch speed",25,5,50,1," m/s"),c("Launch angle",45,5,85,1,"°"),c("Gravity",9.8,1,20,.1," m/s²")],draw(ctx,cv,v,elapsed=0){
-  const speed=v[0].value,angleDeg=v[1].value,g=v[2].value;
-  const angle=angleDeg*Math.PI/180,flight=2*speed*Math.sin(angle)/g;
-  const range=speed*speed*Math.sin(2*angle)/g;
-  const height=speed*speed*Math.sin(angle)**2/(2*g);
-  const t=Math.max(0,Math.min(elapsed,flight));
-  const x=speed*Math.cos(angle)*t,y=Math.max(0,speed*Math.sin(angle)*t-.5*g*t*t);
-  const vx=speed*Math.cos(angle),vy=speed*Math.sin(angle)-g*t;
-  const left=78,right=850,ground=350,top=58;
-  const sx=(right-left)/Math.max(range*1.12,1),sy=(ground-top)/Math.max(height*1.25,1);
-  const X=metres=>left+metres*sx,Y=metres=>ground-metres*sy;
-  // Plot area and measured axes
+const projectile={title:"Projectile Motion",category:"Mechanics",objective:"Explore how launch speed, angle and starting height affect a projectile's path, flight time and horizontal range.",theory:"Horizontal velocity remains constant while vertical motion has acceleration −g. The projectile starts at the selected height and lands at ground level. Air resistance is neglected.",formula:"x = (u cosθ)t  |  y = h + (u sinθ)t − ½gt²",challenge:"Keep speed and angle fixed. Compare launches from ground level and from a higher platform. How do flight time and range change?",controls:[c("Launch speed",25,5,50,1," m/s"),c("Launch angle",45,5,85,1,"°"),c("Gravity",9.8,1,20,.1," m/s²"),c("Launch height",0,0,50,1," m")],draw(ctx,cv,v,elapsed=0){
+  const speed=v[0].value,angleDeg=v[1].value,g=v[2].value,h=v[3].value;
+  const angle=angleDeg*Math.PI/180,vx=speed*Math.cos(angle),uy=speed*Math.sin(angle);
+  const flight=(uy+Math.sqrt(uy*uy+2*g*h))/g,range=vx*flight;
+  const maxHeight=h+uy*uy/(2*g),t=Math.max(0,Math.min(elapsed,flight));
+  const x=vx*t,y=h+uy*t-.5*g*t*t,vy=uy-g*t;
+  const left=78,right=850,ground=350,top=58,plotTop=top+24;
+  const sx=(right-left)/Math.max(range*1.12,1),sy=(ground-plotTop)/Math.max(maxHeight*1.18,1);
+  const X=m=>left+m*sx,Y=m=>ground-m*sy;
   ctx.fillStyle="#f7fbfc";ctx.fillRect(45,35,830,340);
-  ctx.strokeStyle="#e1eaee";ctx.lineWidth=1;
-  for(let i=0;i<=8;i++){const gx=left+i*(right-left)/8;line(ctx,gx,top,gx,ground,"#e5edf0",1);}
-  for(let i=0;i<=5;i++){const gy=ground-i*(ground-top)/5;line(ctx,left,gy,right,gy,"#e5edf0",1);}
-  line(ctx,left,ground,right,ground,"#536d7a",2);
-  line(ctx,left,top,left,ground,"#536d7a",2);
-  text(ctx,"HEIGHT (m)",82,54,12,"#536d7a");
-  text(ctx,"HORIZONTAL DISTANCE (m)",650,370,12,"#536d7a");
-  // Full predicted path, with a brighter section showing the path already travelled
-  ctx.beginPath();
-  for(let i=0;i<=120;i++){const q=flight*i/120,px=X(speed*Math.cos(angle)*q),py=Y(Math.max(0,speed*Math.sin(angle)*q-.5*g*q*q));if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
-  ctx.setLineDash([6,6]);ctx.strokeStyle="#a9c5ce";ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();
-  for(let i=0;i<=Math.max(1,Math.floor(120*t/Math.max(flight,.001)));i++){const q=flight*i/120,px=X(speed*Math.cos(angle)*q),py=Y(Math.max(0,speed*Math.sin(angle)*q-.5*g*q*q));if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
-  ctx.strokeStyle="#078f83";ctx.lineWidth=4;ctx.stroke();
-  // Apex and landing markers
-  const apexX=X(range/2),apexY=Y(height);
-  circle(ctx,apexX,apexY,5,"#e7a044");
-  text(ctx,`Hmax ${height.toFixed(1)} m`,Math.min(apexX+10,700),Math.max(apexY-12,72),13,"#a7651d");
-  line(ctx,X(range),ground-9,X(range),ground+4,"#d58b35",2);
-  text(ctx,`R ${range.toFixed(1)} m`,Math.max(left,X(range)-65),ground+20,13,"#a7651d");
-  // Projectile and velocity components at the current simulation time
-  const px=X(x),py=Y(y);circle(ctx,px,py,10,"#e58d36","#a85c19");
-  const arrow=(x1,y1,x2,y2,color)=>{line(ctx,x1,y1,x2,y2,color,3);const a=Math.atan2(y2-y1,x2-x1),h=9;line(ctx,x2,y2,x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45),color,3);line(ctx,x2,y2,x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45),color,3);};
-  arrow(px,py,px+vx*1.2,py,"#1685a2");
-  arrow(px,py,px,py-vy*1.2,"#bd7430");
-  text(ctx,`vx ${vx.toFixed(1)} m/s`,Math.min(px+22,720),Math.max(85,py-8),12,"#126f89");
-  text(ctx,`vy ${vy.toFixed(1)} m/s`,Math.min(px+22,720),Math.min(ground-12,py+24),12,"#a7651d");
-  text(ctx,`t = ${t.toFixed(2)} s / ${flight.toFixed(2)} s`,60,405,14,"#536d7a");
-  text(ctx,`Launch angle ${angleDeg}°`,300,405,14,"#536d7a");
-},readout(v){let s=v[0].value,a=v[1].value*Math.PI/180,g=v[2].value;return `<strong>Calculated results</strong>Horizontal range: ${(s*s*Math.sin(2*a)/g).toFixed(2)} m<br>Maximum height: ${(s*s*Math.sin(a)**2/(2*g)).toFixed(2)} m<br>Flight time: ${(2*s*Math.sin(a)/g).toFixed(2)} s`;},caption:"Ideal projectile: no air resistance; launch and landing heights are equal."};
+  ctx.strokeStyle="#e5edf0";ctx.lineWidth=1;
+  for(let i=0;i<=8;i++){const gx=left+i*(right-left)/8;line(ctx,gx,plotTop,gx,ground,"#e5edf0",1);}
+  for(let i=0;i<=5;i++){const gy=ground-i*(ground-plotTop)/5;line(ctx,left,gy,right,gy,"#e5edf0",1);}
+  line(ctx,left,ground,right,ground,"#536d7a",2);line(ctx,left,plotTop,left,ground,"#536d7a",2);
+  text(ctx,"HEIGHT (m)",82,54,12,"#536d7a");text(ctx,"HORIZONTAL DISTANCE (m)",650,370,12,"#536d7a");
+  const startY=Y(h);
+  ctx.setLineDash([6,6]);ctx.strokeStyle="#a9c5ce";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<=120;i++){const q=flight*i/120,px=X(vx*q),py=Y(h+uy*q-.5*g*q*q);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();const count=Math.max(1,Math.floor(120*t/Math.max(flight,.001)));
+  for(let i=0;i<=count;i++){const q=flight*i/120,px=X(vx*q),py=Y(Math.max(0,h+uy*q-.5*g*q*q));if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.strokeStyle="#078f83";ctx.lineWidth=4;ctx.stroke();
+  const apexX=X(vx*uy/g),apexY=Y(maxHeight);circle(ctx,apexX,apexY,5,"#e7a044");
+  text(ctx,`Maximum height ${maxHeight.toFixed(1)} m`,Math.min(apexX+10,680),Math.max(apexY-12,72),13,"#a7651d");
+  if(h>0){line(ctx,left,startY,left+24,startY,"#d58b35",3);text(ctx,`Launch: ${h.toFixed(0)} m`,left+30,Math.max(80,startY-8),12,"#a7651d");}
+  line(ctx,X(range),ground-9,X(range),ground+4,"#d58b35",2);text(ctx,`Range ${range.toFixed(1)} m`,Math.max(left,X(range)-65),ground+20,13,"#a7651d");
+  circle(ctx,X(x),Y(Math.max(0,y)),10,"#e58d36","#a85c19");
+  text(ctx,`t = ${t.toFixed(2)} s / ${flight.toFixed(2)} s`,60,405,14,"#536d7a");text(ctx,`Launch angle ${angleDeg}°`,300,405,14,"#536d7a");
+},readout(v){const s=v[0].value,a=v[1].value*Math.PI/180,g=v[2].value,h=v[3].value,uy=s*Math.sin(a),vx=s*Math.cos(a),time=(uy+Math.sqrt(uy*uy+2*g*h))/g;return `<strong>Calculated results</strong>Horizontal range: ${(vx*time).toFixed(2)} m<br>Maximum height above ground: ${(h+uy*uy/(2*g)).toFixed(2)} m<br>Flight time: ${time.toFixed(2)} s<br>Launch height: ${h.toFixed(1)} m`;},caption:"Ideal model: air resistance is neglected. The projectile lands at ground level."};
 const momentum={title:"Conservation of Momentum",category:"Mechanics",objective:"Observe a one-dimensional collision and compare the system momentum before and after impact.",theory:"For an isolated system with negligible external horizontal force, total momentum is conserved. The coefficient of restitution describes how quickly the carts separate after impact: e = 1 is elastic, e = 0 is perfectly inelastic.",formula:"m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂  |  e = (v₂ − v₁)/(u₁ − u₂)",challenge:"Start cart 2 at rest. Change its mass and compare the final velocities. Then try e = 1 and e = 0 to compare elastic and perfectly inelastic collisions.",controls:[c("Cart 1 mass",2,1,10,1," kg"),c("Cart 1 initial velocity",5,-10,15,1," m/s"),c("Cart 2 mass",3,1,10,1," kg"),c("Cart 2 initial velocity",0,-10,15,1," m/s"),c("Restitution (0=stick, 1=elastic)",1,0,1,.1,"")],draw(ctx,cv,v,elapsed=0){
   const [m1,u1,m2,u2,e]=v.map(x=>x.value),den=m1+m2;
   const v1=((m1-e*m2)*u1+(1+e)*m2*u2)/den,v2=((m2-e*m1)*u2+(1+e)*m1*u1)/den;

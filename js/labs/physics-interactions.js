@@ -40,8 +40,8 @@ export function beginPhysicsDrag(title,p,controls,elapsed=0){
       return {kind:"force",anchor:cartX+72,startX:p.x,base:v[0]};
   }
   if(title==="Projectile Motion"){
-    const origin={x:78,y:350};
-    if(distance(p,origin)<85&&p.y>270)return {kind:"launch",origin,start:p,baseSpeed:v[0],baseAngle:v[1]};
+    const angle=v[1]*Math.PI/180,uy=v[0]*Math.sin(angle),h=v[3]||0,maxHeight=h+uy*uy/(2*v[2]),origin={x:78,y:350-(h/Math.max(maxHeight,1))*245};
+    if(distance(p,origin)<85)return {kind:"launch",origin,start:p,baseSpeed:v[0],baseAngle:v[1]};
   }
   if(title==="Conservation of Momentum"){
     const centers=[220+20*v[1]*elapsed,620+20*v[3]*elapsed];

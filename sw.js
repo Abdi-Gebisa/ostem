@@ -1,4 +1,4 @@
-const CACHE_NAME = "ostem-physics-only-v5";
+const CACHE_NAME = "ostem-physics-only-v6";
 const APP_SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/euee-practice.js",

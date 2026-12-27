@@ -1,3 +1,8 @@
+## English-only festival edition
+- Removed the unfinished second-language switch and selector.
+- Set the interface to English only and clarified the language availability on the homepage.
+- Updated the service-worker cache name so installed copies can fetch the revised interface.
+
 # OSTEM v5.0 — Physics learning companion update
 
 - Rebranded the product interface and PWA identity to **OSTEM**.
@@ -14,3 +19,9 @@
 - Added downloadable lab report builder.
 - Added tutor entry points to navigation and home page.
 - Clarified that a live generative AI tutor needs a secure backend and is not yet connected.
+
+## OEB festival presentation refresh
+- Reworked the homepage around the learning problem, the student's experiment journey, and the project's purpose.
+- Removed the decorative scientist illustration and redundant promotional blocks; added a lightweight CSS motion visual instead.
+- Kept the existing lab, simulations, navigation, practice, tutor, notes, and offline app files intact.
+- Synchronized the root website and `www/` Capacitor copies.

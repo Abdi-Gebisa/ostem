@@ -6,7 +6,7 @@ OSTEM is a free, interactive virtual Physics laboratory designed to make practic
 
 🌐 Live Website: https://abdi-gebisa.github.io/Oromia-snell-s/
 
-👨‍💻 Developer: Abdi Gebisa Nagasa
+👨‍💻 Developer: Abdi Gebisa Negesa
 🎓 Project Category: Educational Technology | STEM Education | Virtual Laboratory
 📍 Origin: Ethiopia
 

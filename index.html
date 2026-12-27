@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <meta name="description" content="OSTEM: free, interactive virtual Physics laboratory for Ethiopian secondary-school students.">
   <title>OSTEM | Virtual Physics Laboratory</title>
+  <link rel="preload" href="css/style.css" as="style">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -43,15 +44,15 @@
     <section id="homeView" class="hero-view home-redesign">
       <div class="home-hero">
         <div class="home-hero-copy">
-          <p class="eyebrow home-kicker">A PHYSICS LAB THAT STARTS WITH YOUR QUESTION</p>
+          <p class="eyebrow home-kicker">A SIMPLE WAY TO EXPLORE PHYSICS</p>
           <p class="home-greeting">Welcome to OSTEM.</p>
           <h1>Don't just study Physics.<br><span>Experiment with it.</span></h1>
-          <p class="home-lead">I built OSTEM to help students explore the ideas they meet in class — even when a fully equipped laboratory is not nearby. Change a value, make a prediction, run an experiment and see what the physics is telling you.</p>
+          <p class="home-lead">I built OSTEM to give students more chances to explore the Physics they learn in class. Choose a topic, make a prediction, run an experiment and see what changes.</p>
           <div class="home-hero-actions">
             <button type="button" class="primary-button home-primary" data-go="physics">Explore the laboratory <span aria-hidden="true">→</span></button>
             <button type="button" class="home-text-button" data-subject="about">Why I started OSTEM</button>
           </div>
-          <div class="home-trust-line"><span class="trust-dot"></span> Free to use <span>·</span> Made for learning <span>·</span> Designed for mobile</div>
+          <div class="home-trust-line"><span class="trust-dot"></span> Free to use <span>·</span> Made for students</div>
         </div>
         <div class="home-visual" aria-label="A simple illustration of an experiment in motion">
           <div class="visual-topline"><span>TRY. OBSERVE. UNDERSTAND.</span><span class="visual-live"><i></i> INTERACTIVE</span></div>
@@ -67,8 +68,8 @@
       </div>
 
       <div class="home-section-intro">
-        <div><p class="eyebrow">CHOOSE WHERE TO BEGIN</p><h2>Explore Physics, one experiment at a time.</h2></div>
-        <p>You are in control. Choose a topic, adjust its variables and investigate what changes.</p>
+        <div><p class="eyebrow">CHOOSE WHERE TO BEGIN</p><h2>Start with a question. Explore from there.</h2></div>
+        <p>Choose a topic and try it for yourself.</p>
       </div>
       <div class="subject-grid physics-units home-subject-grid">
         <button type="button" class="subject-card physics-card home-unit-card" data-go="physics" data-unit="mechanics">
@@ -86,26 +87,16 @@
       </div>
 
       <section class="home-method">
-        <div class="method-heading"><p class="eyebrow">LEARNING BY DOING</p><h2>Think first. Then test your idea.</h2><p>OSTEM is designed to make the experiment part of learning, not just something to watch.</p></div>
+        <div class="method-heading"><p class="eyebrow">LEARNING BY DOING</p><h2>Think first. Then test your idea.</h2><p>I want students to do more than read equations. I want them to test ideas.</p></div>
         <div class="method-steps">
           <article><span>01</span><h3>Make a prediction</h3><p>Think about what might happen when you change a variable. Save your prediction before revealing the result.</p></article>
           <article><span>02</span><h3>Run the experiment</h3><p>Adjust the controls, run or step through the model, and observe how the system responds.</p></article>
           <article><span>03</span><h3>Understand the evidence</h3><p>Use measurements, graphs and the scientific explanation to compare your idea with the result.</p></article>
         </div>
       </section>
-
-      <section class="home-support">
-        <div><p class="eyebrow">BUILT FOR REAL LEARNING CONDITIONS</p><h2>Useful on the phone in your hand.</h2><p>OSTEM is designed for students who may not always have access to a physical laboratory or a reliable internet connection.</p></div>
-        <div class="support-points">
-          <div><span>✓</span><p><strong>Mobile-first</strong><small>Clear controls for touch screens and smaller displays.</small></p></div>
-          <div><span>✓</span><p><strong>Offline support</strong><small>After the first successful load, cached lessons and simulations can be used offline.</small></p></div>
-          <div><span>✓</span><p><strong>English interface</strong><small>Lessons, instructions and experiment controls are presented in English.</small></p></div>
-        </div>
-      </section>
-
-      <section class="home-founder-note">
+<section class="home-founder-note">
         <div class="founder-mark">A</div>
-        <div><p class="eyebrow">A NOTE FROM THE DEVELOPER</p><h2>Built with a simple belief.</h2><p>I'm Abdi Gebisa. I started OSTEM because I wanted students to have more chances to explore Physics for themselves. It is a growing project, and my aim is straightforward: make practical science learning easier to reach, especially for Ethiopian secondary-school students.</p><button type="button" class="home-text-button" data-subject="about">Read about the project <span aria-hidden="true">→</span></button></div>
+        <div><p class="eyebrow">A NOTE FROM THE DEVELOPER</p><h2>Built with a simple belief.</h2><p>I’m Abdi Gebisa, the student developer of OSTEM. I started it because I wanted to make exploring Physics easier for students, including those who do not have a fully equipped laboratory nearby. I’m continuing to improve it one experiment at a time.</p><button type="button" class="home-text-button" data-subject="about">Read about the project <span aria-hidden="true">→</span></button></div>
       </section>
       <div class="home-final-cta"><div><p class="eyebrow">YOUR FIRST EXPERIMENT IS READY</p><h2>Curiosity is a good place to start.</h2><p>Choose a topic and see what happens when you test an idea.</p></div><button type="button" class="primary-button" data-go="physics">Enter the virtual lab →</button></div>
     </section>
@@ -129,15 +120,7 @@
                 <canvas id="simulationCanvas" width="900" height="420" aria-label="Interactive science simulation"></canvas>
                 <div id="simulationFallback" class="simulation-fallback hidden"></div>
               </div>
-              <div class="simulation-tool-row" aria-label="Virtual laboratory tools">
-                <strong>Lab tools</strong>
-                <button id="rulerToolButton" class="tool-button" type="button">📏 Ruler</button>
-                <button id="protractorToolButton" class="tool-button" type="button">∠ Protractor</button>
-                <button id="stopwatchToolButton" class="tool-button" type="button">⏱ Stopwatch</button>
-                <button id="clearToolsButton" class="tool-button" type="button">Clear tools</button>
-                <span id="toolHint" aria-live="polite">Choose a tool, or drag an experiment object directly.</span>
-              </div>
-              <div class="stage-toolbar">
+<div class="stage-toolbar">
                 <span id="stageCaption">Adjust the controls and observe the simulation.</span>
                 <div class="run-controls" aria-label="Simulation controls">
                   <button id="startButton" class="primary-button" type="button">▶ Run</button>

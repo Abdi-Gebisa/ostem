@@ -25,3 +25,8 @@
 - Removed the decorative scientist illustration and redundant promotional blocks; added a lightweight CSS motion visual instead.
 - Kept the existing lab, simulations, navigation, practice, tutor, notes, and offline app files intact.
 - Synchronized the root website and `www/` Capacitor copies.
+
+## OEB Festival refinement
+- Simplified the homepage wording and removed the extra lab-tools toolbar.
+- Added an adjustable launch height to projectile motion, with the correct landing-time and range calculations for a projectile launched above ground level.
+- Updated offline caching to show previously cached pages immediately on repeat visits while refreshing them in the background.

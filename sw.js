@@ -1,4 +1,4 @@
-const CACHE_NAME = "ostem-physics-only-v6";
+const CACHE_NAME = "ostem-oeb-english-v7";
 const APP_SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/euee-practice.js",
@@ -30,26 +30,20 @@ self.addEventListener("fetch", event => {
   const isAppAsset = url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname.endsWith(".html") || request.mode === "navigate";
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    if (isAppAsset) {
-      try {
-        const fresh = await fetch(request, {cache:"no-store"});
-        if (fresh && fresh.ok) {
-          const key = request.mode === "navigate" ? "./index.html" : request;
-          await cache.put(key, fresh.clone());
-        }
-        return fresh;
-      } catch (_) {
-        return (await cache.match(request)) || (await cache.match("./index.html")) || (await cache.match("./")) || new Response("Offline page unavailable", {status:503});
-      }
+    const key = request.mode === "navigate" ? "./index.html" : request;
+    const cached = await cache.match(key);
+    if (cached) {
+      event.waitUntil(fetch(request).then(response => {
+        if (response && response.ok) return cache.put(key, response.clone());
+      }).catch(() => {}));
+      return cached;
     }
-    const cached = await cache.match(request);
-    if (cached) return cached;
     try {
       const fresh = await fetch(request);
-      if (fresh && fresh.ok) await cache.put(request, fresh.clone());
+      if (fresh && fresh.ok) await cache.put(key, fresh.clone());
       return fresh;
     } catch (_) {
-      return new Response("This resource is not available offline yet.", {status:503,headers:{"Content-Type":"text/plain"}});
+      return (await cache.match("./index.html")) || (await cache.match("./")) || new Response("This page is not available offline yet.", {status:503});
     }
   })());
 });

@@ -13,8 +13,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("simulationCanvas"), ctx=canvas.getContext("2d");
 const graph=$("liveGraph"), gctx=graph.getContext("2d");
 let running=false, elapsed=0, lastFrame=0, animationFrame=0, samples=[], timeScale=1, savedPrediction="";
-let physicsDragState=null, activeTool=null, toolDrag=null;
-const labTools={ruler:null,protractor:null,stopwatch:false};
+let physicsDragState=null, toolDrag=null;
 const home=$("homeView"), lab=$("labView"), about=$("aboutView"), euee=$("eueeView"), notes=$("notesView"), tutor=$("tutorView");
 $("year").textContent=new Date().getFullYear();
 const themeButton=$("themeButton");
@@ -77,9 +76,7 @@ function selectLab(index){
   $("savePredictionButton").disabled=false;
   const dragHint=currentSubject==="physics"?physicsDragHints[currentLab.title]:"";
   $("stageCaption").textContent=[currentLab.caption||"Change the controls and observe the model.",dragHint].filter(Boolean).join("  •  ");
-  physicsDragState=null; toolDrag=null; activeTool=null;
-  labTools.ruler=null;labTools.protractor=null;labTools.stopwatch=false;
-  updateToolButtons();
+  physicsDragState=null; toolDrag=null;
   stopRun(); elapsed=0; samples=[]; buildControls();draw();drawGraph();
   $("investigationPrompt").textContent=currentLab.challenge;
 }
@@ -133,7 +130,7 @@ function draw(){
   ctx.fillStyle="#f0f6f8";ctx.fillRect(0,0,canvas.width,canvas.height);
   if(currentLab&&currentLab.draw)currentLab.draw(ctx,canvas,currentLab.controls,elapsed);
   drawDynamicOverlay();
-  drawLabTools();
+
   if(currentLab&&currentLab.readout)$("readout").innerHTML=currentLab.readout(currentLab.controls);
   const knownUnits={"Projectile Motion":"vertical velocity (m/s)","Newton's Second Law":"cart velocity (m/s)","Conservation of Momentum":"cart velocity (m/s)","Simple Pendulum":"angular displacement (rad)","Hooke's Law and Spring Oscillations":"spring displacement (m)","Wave Properties and Superposition":"wave displacement (m)","Free Fall and Gravitational Acceleration":"fall distance (m)","Snell's Law: Refraction":"refracted angle (rad)","Friction on an Inclined Plane":"speed (m/s)","Circular Motion":"angular position (rad)","Work, Energy and Power":"displacement (m)","Doppler Effect":"observed frequency (Hz)","Ohm's Law and Resistor Circuits":"current (A)","Capacitor Charging and Discharging":"capacitor voltage (V)","Electromagnetic Induction":"induced emf (V)"};
   const unit=currentLab?.metricUnit || knownUnits[currentLab?.title] || "model value";
@@ -260,35 +257,6 @@ function drawDynamicOverlay(){
   else if(title==="Work, Energy and Power"){let [F,d,totalTime,u,m]=v,acc=F/m,travel=Math.min(d,.5*acc*t*t+u*t),speed=Math.sqrt(Math.max(0,u*u+2*acc*travel)),work=F*travel,power=F*speed;ctx.fillStyle="#f8fbfc";ctx.fillRect(75,75,750,315);ctx.strokeStyle="#8aa1ad";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(110,325);ctx.lineTo(790,325);ctx.stroke();let x=125+Math.min(600,travel/Math.max(d,1)*600);ctx.fillStyle="#348aa4";ctx.fillRect(x-35,265,70,60);for(let wx of [x-20,x+20]){ctx.beginPath();ctx.arc(wx,329,9,0,Math.PI*2);ctx.fillStyle="#243f50";ctx.fill();}ctx.strokeStyle="#e58d36";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+35,285);ctx.lineTo(x+Math.min(140,55+F),285);ctx.stroke();label(`Work done: ${work.toFixed(1)} J`,115,125);label(`Kinetic energy: ${(0.5*m*speed*speed).toFixed(1)} J`,115,160);label(`Speed: ${speed.toFixed(2)} m/s`,115,195);label(`Instantaneous power: ${power.toFixed(1)} W`,115,230);label(`Displacement: ${travel.toFixed(2)} / ${d.toFixed(1)} m`,490,125);if(travel>=d)label("TARGET DISPLACEMENT REACHED",490,160);}
 }
 
-function drawLabTools(){
-  ctx.save();
-  if(labTools.ruler){
-    const {x1,y1,x2,y2}=labTools.ruler,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-    ctx.strokeStyle="#173b50";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-    for(let i=0;i<=10;i++){const q=i/10,x=x1+dx*q,y=y1+dy*q,major=i%5===0,sz=major?12:6;ctx.beginPath();ctx.moveTo(x-nx*sz,y-ny*sz);ctx.lineTo(x+nx*sz,y+ny*sz);ctx.stroke();}
-    const midX=(x1+x2)/2,midY=(y1+y2)/2;ctx.fillStyle="#fff";ctx.fillRect(midX-55,midY-28,110,22);ctx.fillStyle="#173b50";ctx.font="bold 13px sans-serif";ctx.fillText(`${Math.hypot(dx,dy).toFixed(1)} px`,midX-40,midY-12);
-  }
-  if(labTools.protractor){
-    const {x,y}=labTools.protractor,r=112;ctx.strokeStyle="#236c82";ctx.fillStyle="rgba(216,240,247,.18)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(x,y,r,Math.PI,Math.PI*2);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.stroke();
-    for(let deg=0;deg<=180;deg+=5){const a=Math.PI+deg*Math.PI/180,major=deg%10===0,inner=major?14:7;ctx.beginPath();ctx.moveTo(x+(r-inner)*Math.cos(a),y+(r-inner)*Math.sin(a));ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));ctx.stroke();}
-    ctx.fillStyle="#174b63";ctx.font="10px sans-serif";for(let deg=0;deg<=180;deg+=10){const a=Math.PI+deg*Math.PI/180;ctx.fillText(String(deg),x+(r-27)*Math.cos(a)-7,y+(r-27)*Math.sin(a)+4);}
-    ctx.fillStyle="#174b63";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
-  }
-  if(labTools.stopwatch){
-    ctx.fillStyle="rgba(17,42,61,.92)";ctx.fillRect(690,18,175,42);ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";ctx.fillText(`STOPWATCH  ${elapsed.toFixed(2)} s`,704,44);
-  }
-  ctx.restore();
-}
-function updateToolButtons(){
-  ["ruler","protractor","stopwatch"].forEach(name=>{
-    const button=$(`${name}ToolButton`);
-    if(button)button.classList.toggle("tool-active",activeTool===name||(name==="stopwatch"&&labTools.stopwatch));
-  });
-  const hint=$("toolHint");
-  if(hint)hint.textContent=activeTool==="ruler"?"Drag on the simulation to place the screen ruler.":activeTool==="protractor"?"Tap or drag to place the protractor.":labTools.stopwatch?"Stopwatch is visible; run or step the experiment to advance it.":"Choose a tool, or drag an experiment object directly.";
-}
 function canvasPoint(event){
   const rect=canvas.getBoundingClientRect();
   return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
@@ -307,11 +275,7 @@ canvas.style.touchAction="none";
 canvas.addEventListener("pointerdown",event=>{
   if(!currentLab)return;
   const p=canvasPoint(event);
-  if(activeTool==="ruler"){
-    labTools.ruler={x1:p.x,y1:p.y,x2:p.x,y2:p.y};toolDrag="ruler";
-  }else if(activeTool==="protractor"){
-    labTools.protractor={x:p.x,y:p.y};toolDrag="protractor";
-  }else if(currentSubject==="physics"){
+  if(currentSubject==="physics"){
     physicsDragState=beginPhysicsDrag(currentLab.title,p,currentLab.controls,elapsed);
     if(physicsDragState){toolDrag="physics";samples=[];}
   }
@@ -320,9 +284,7 @@ canvas.addEventListener("pointerdown",event=>{
 canvas.addEventListener("pointermove",event=>{
   if(!toolDrag)return;
   const p=canvasPoint(event);
-  if(toolDrag==="ruler"&&labTools.ruler){labTools.ruler.x2=p.x;labTools.ruler.y2=p.y;draw();}
-  else if(toolDrag==="protractor"&&labTools.protractor){labTools.protractor.x=p.x;labTools.protractor.y=p.y;draw();}
-  else if(toolDrag==="physics"&&physicsDragState){
+  if(toolDrag==="physics"&&physicsDragState){
     const changed=movePhysicsDrag(currentLab.title,physicsDragState,p,currentLab.controls);
     if(changed){syncDraggedControls();draw();drawGraph();}
   }
@@ -334,19 +296,6 @@ function finishCanvasDrag(event){
 }
 canvas.addEventListener("pointerup",finishCanvasDrag);
 canvas.addEventListener("pointercancel",finishCanvasDrag);
-function chooseLabTool(name){
-  if(name==="stopwatch"){
-    labTools.stopwatch=!labTools.stopwatch;activeTool=null;
-  }else{
-    activeTool=activeTool===name?null:name;
-  }
-  updateToolButtons();draw();
-}
-$("rulerToolButton").addEventListener("click",()=>chooseLabTool("ruler"));
-$("protractorToolButton").addEventListener("click",()=>chooseLabTool("protractor"));
-$("stopwatchToolButton").addEventListener("click",()=>chooseLabTool("stopwatch"));
-$("clearToolsButton").addEventListener("click",()=>{labTools.ruler=null;labTools.protractor=null;activeTool=null;updateToolButtons();draw();});
-updateToolButtons();
 
 function drawGraph(){
   const w=graph.width,h=graph.height;gctx.clearRect(0,0,w,h);
@@ -372,15 +321,15 @@ function frame(ts){
     if(elapsed>=fallTime){elapsed=fallTime;running=false;$("runStatus").textContent="IMPACT";}
   }
   if(currentLab?.title==="Projectile Motion"){
-    const speed=currentLab.controls[0].value,angle=currentLab.controls[1].value*Math.PI/180,g=currentLab.controls[2].value;
-    const flight=2*speed*Math.sin(angle)/g;
+    const speed=currentLab.controls[0].value,angle=currentLab.controls[1].value*Math.PI/180,g=currentLab.controls[2].value,h=currentLab.controls[3].value;
+    const uy=speed*Math.sin(angle),flight=(uy+Math.sqrt(uy*uy+2*g*h))/g;
     if(elapsed>=flight){elapsed=flight;running=false;$("runStatus").textContent="LANDED";}
   }
   if(elapsed>60){running=false;$("runStatus").textContent="60 s LIMIT";}
   draw();drawGraph();
   if(running)animationFrame=requestAnimationFrame(frame);
 }
-function startRun(){if(running)return;if(currentLab?.title==="Projectile Motion"){const a=currentLab.controls[1].value*Math.PI/180,flight=2*currentLab.controls[0].value*Math.sin(a)/currentLab.controls[2].value;if(elapsed>=flight){elapsed=0;samples=[];}}running=true;lastFrame=0;$("runStatus").textContent="RUNNING";animationFrame=requestAnimationFrame(frame);}
+function startRun(){if(running)return;if(currentLab?.title==="Projectile Motion"){const a=currentLab.controls[1].value*Math.PI/180,uy=currentLab.controls[0].value*Math.sin(a),h=currentLab.controls[3].value,g=currentLab.controls[2].value,flight=(uy+Math.sqrt(uy*uy+2*g*h))/g;if(elapsed>=flight){elapsed=0;samples=[];}}running=true;lastFrame=0;$("runStatus").textContent="RUNNING";animationFrame=requestAnimationFrame(frame);}
 function stepRun(){stopRun();elapsed+=.2*timeScale;samples.push({time:elapsed,value:metricValue()});if(samples.length>180)samples.shift();draw();drawGraph();$("runStatus").textContent="STEPPED";}
 
 function reset(){if(!currentLab)return;stopRun();elapsed=0;samples=[];savedPrediction="";$("predictionInput").value="";$("predictionFeedback").textContent="Write and save a prediction before running the experiment.";$("verifyPredictionButton").disabled=true;currentLab.controls.forEach(c=>c.value=c.initial);buildControls();draw();drawGraph();$("runStatus").textContent="RESET";}
@@ -485,16 +434,6 @@ $("formulaMode").addEventListener("change",renderFormulaInputs);
 $("calculateFormulaButton").addEventListener("click",()=>{const mode=$("formulaMode").value,read=id=>Number($("calc-"+id).value),valid=ids=>ids.every(id=>$("calc-"+id).value.trim()!==""&&Number.isFinite(read(id))&&read(id)>=0);let result;if(mode==="projectile"&&valid(["speed","angle","g"])&&read("g")>0&&read("angle")<=90)result={v:read("speed")**2*Math.sin(2*read("angle")*Math.PI/180)/read("g"),unit:"m",name:"Horizontal range"};else if(mode==="newton"&&valid(["force","mass"])&&read("mass")>0)result={v:read("force")/read("mass"),unit:"m/s²",name:"Acceleration"};else if(mode==="ohm"&&valid(["voltage","resistance"])&&read("resistance")>0)result={v:read("voltage")/read("resistance"),unit:"A",name:"Current"};else if(mode==="energy"&&valid(["mass","speed"]))result={v:.5*read("mass")*read("speed")**2,unit:"J",name:"Kinetic energy"};const out=$("formulaResult");if(!result||!Number.isFinite(result.v)){out.textContent="Check your inputs. Values must be valid and denominators must be greater than zero. Projectile angle must be between 0° and 90°.";return;}out.textContent=`${result.name} = ${result.v.toFixed(4)} ${result.unit}`;});
 renderFormulaInputs();
 $("downloadReportButton").addEventListener("click",()=>{const fields=[["Experiment", "reportTitle"],["Objective","reportObjective"],["Variables and method","reportMethod"],["Observations and results","reportResults"],["Conclusion","reportConclusion"]];const values=fields.map(([label,id])=>[label,$(id).value.trim()]);if(!values.some(([,v])=>v)){ $("reportStatus").textContent="Add at least one report section before downloading.";return;}const body="OSTEM PHYSICS LAB REPORT\n\n"+values.map(([label,value])=>label.toUpperCase()+"\n"+(value||"Not provided")).join("\n\n")+"\n\nPrepared on: "+new Date().toLocaleDateString();const blob=new Blob([body],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ostem-physics-lab-report.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("reportStatus").textContent="Your lab report has been downloaded.";});
-
-// Lightweight on-page English / Afaan Oromoo switch for the navigation and
-// core platform controls. Scientific lesson text remains in English for now.
-const translations={en:{home:"Home",mechanics:"Mechanics",optics:"Optics & Waves",electricity:"Electricity & Magnetism",euee:"EUEE Practice",notes:"Lab Notes & Formulae",about:"About",contact:"Contact",start:"Start Exploring",lab:"Physics Laboratory",measurements:"Live measurements and graph",controls:"Experiment controls",objective:"Objective",theory:"Scientific idea",predict:"Predict & Verify"},om:{home:"Mana",mechanics:"Meekaaniksii",optics:"Optiksii fi Dambalii",electricity:"Elektirikii fi Maagneetizimii",euee:"Shaakala Qormaata EUEE",notes:"Yaadannoo Laaboraatorii",about:"Waa'ee",contact:"Quunnamtii",start:"Qorachuu Jalqabi",lab:"Laaboraatorii Fiiziksii",measurements:"Safartuu fi giraafii yeroo ammaa",controls:"To'annoo qorannoo",objective:"Kaayyoo",theory:"Yaada saayinsii",predict:"Tilmaami fi Mirkaneessi"}};
-let language="en";try{language=localStorage.getItem("ostem-language")||"en";}catch(_){}
-function applyLanguage(){const t=translations[language];const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
-  set('[data-subject="home"].nav-link',`⌂ ${t.home}`);set('[data-unit="mechanics"].nav-link',`⚙ ${t.mechanics}`);set('[data-unit="optics"].nav-link',`◎ ${t.optics}`);set('[data-unit="electricity"].nav-link',`ϟ ${t.electricity}`);set('[data-page="euee"].nav-link',`✎ ${t.euee}`);set('[data-page="notes"].nav-link',`▤ ${t.notes}`);set('[data-subject="about"]',`ⓘ ${t.about}`);set('.contact-link',`✉ ${t.contact}`);set('.hero-actions .primary-button',`▶　${t.start}`);set('#subjectTitle',t.lab);set('.live-data-heading h3',t.measurements);set('.controls-column h3',t.controls);set('.learning-card h3',t.objective);set('.theory-drawer summary',`${t.theory} — ${language==="om"?"Foormulaa fi Yaada":"Formula & Theory"}`);set('.predict-card h3',t.predict);$("languageButton").textContent=language==="en"?"EN / Afaan Oromoo":"Afaan Oromoo / EN";
-}
-$("languageButton").addEventListener("click",()=>{language=language==="en"?"om":"en";try{localStorage.setItem("ostem-language",language);}catch(_){}applyLanguage();});
-applyLanguage();
 
 // Make startup failures visible instead of leaving an apparently dead interface.
 window.addEventListener("error",(event)=>{

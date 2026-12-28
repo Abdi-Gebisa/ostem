@@ -2,7 +2,6 @@ name: Build OSTEM Android APK
 
 on:
   workflow_dispatch:
-
   push:
     branches:
       - main
@@ -16,66 +15,53 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-
-      # 1. Download project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
 
-      # 3. Install Java for Android
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      # 4. Install project dependencies
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      # 5. Install TypeScript
       - name: Install TypeScript
         run: npm install --save-dev typescript
 
-      # 6. Verify Capacitor
       - name: Verify Capacitor
         run: |
           npx cap --version
           npm ls @capacitor/core
           npm ls @capacitor/android
 
-      # 7. Create Android platform if missing
-      - name: Add Android platform
+      - name: Add Android platform if needed
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
 
-      # 8. Synchronize website and Android
       - name: Sync Android project
         run: npx cap sync android
 
-      # 9. Build Android APK
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      # 10. Rename APK
-      - name: Prepare APK
+      - name: Prepare OSTEM APK
         run: |
           mkdir -p release
           cp android/app/build/outputs/apk/debug/app-debug.apk \
           release/OSTEM.apk
 
-      # 11. Upload final APK
       - name: Upload OSTEM APK
         uses: actions/upload-artifact@v4
         with:

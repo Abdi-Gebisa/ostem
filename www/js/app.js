@@ -297,13 +297,33 @@ function finishCanvasDrag(event){
 canvas.addEventListener("pointerup",finishCanvasDrag);
 canvas.addEventListener("pointercancel",finishCanvasDrag);
 
+function graphValueLabel(){
+  const labels={
+    "Projectile Motion":"Vertical velocity (m/s)",
+    "Newton's Second Law":"Cart velocity (m/s)",
+    "Conservation of Momentum":"Cart velocity (m/s)",
+    "Simple Pendulum":"Angular displacement (rad)",
+    "Hooke's Law and Spring Oscillations":"Spring displacement (m)",
+    "Wave Properties and Superposition":"Wave displacement (m)",
+    "Free Fall and Gravitational Acceleration":"Fall distance (m)",
+    "Snell's Law: Refraction":"Refracted angle (rad)",
+    "Friction on an Inclined Plane":"Speed (m/s)",
+    "Circular Motion":"Angular position (rad)",
+    "Work, Energy and Power":"Displacement (m)",
+    "Doppler Effect":"Observed frequency (Hz)",
+    "Ohm's Law and Resistor Circuits":"Current (A)",
+    "Capacitor Charging and Discharging":"Capacitor voltage (V)",
+    "Electromagnetic Induction":"Induced emf (V)"
+  };
+  return currentLab?.metricUnit || labels[currentLab?.title] || "Model value";
+}
 function drawGraph(){
   const w=graph.width,h=graph.height;gctx.clearRect(0,0,w,h);
   gctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--panel").trim()||"#fff";gctx.fillRect(0,0,w,h);
   gctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--border").trim()||"#d8e2e8";gctx.lineWidth=1;
   for(let i=0;i<5;i++){let y=25+i*(h-55)/4;gctx.beginPath();gctx.moveTo(65,y);gctx.lineTo(w-25,y);gctx.stroke();}
   gctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted").trim()||"#607080";
-  gctx.font="16px sans-serif";gctx.fillText("Measured value",8,18);gctx.fillText("Time (s)",w-90,h-8);
+  gctx.font="16px sans-serif";gctx.fillText(graphValueLabel(),8,18);gctx.fillText("Time (s)",w-90,h-8);
   if(samples.length<1){gctx.fillText("Run the experiment to collect data",w/2-120,h/2);return;}
   const vals=samples.map(s=>s.value),rawMax=Math.max(0,...vals),rawMin=Math.min(0,...vals),margin=(rawMax-rawMin)*.08||1,max=rawMax+margin,min=rawMin-margin,span=max-min;
   gctx.strokeStyle="#0d9d91";gctx.lineWidth=4;gctx.beginPath();
@@ -315,7 +335,8 @@ function frame(ts){
   if(!running)return;
   if(!lastFrame)lastFrame=ts;
   const dt=Math.min(.1,(ts-lastFrame)/1000);lastFrame=ts;elapsed+=dt*timeScale;
-  if(Math.floor(elapsed*5)!==Math.floor((elapsed-dt*timeScale)*5)){samples.push({time:elapsed,value:metricValue()});if(samples.length>180)samples.shift();}
+  const sampleDue=Math.floor(elapsed*5)!==Math.floor((elapsed-dt*timeScale)*5);
+  if(sampleDue){samples.push({time:elapsed,value:metricValue()});if(samples.length>180)samples.shift();}
   if(currentLab?.title==="Free Fall and Gravitational Acceleration"){
     const height=currentLab.controls[0].value,gravity=currentLab.controls[1].value,fallTime=Math.sqrt(2*height/gravity);
     if(elapsed>=fallTime){elapsed=fallTime;running=false;$("runStatus").textContent="IMPACT";}
@@ -326,7 +347,10 @@ function frame(ts){
     if(elapsed>=flight){elapsed=flight;running=false;$("runStatus").textContent="LANDED";}
   }
   if(elapsed>60){running=false;$("runStatus").textContent="60 s LIMIT";}
-  draw();drawGraph();
+  draw();
+  // The simulation animation may run every frame, while the graph only
+  // redraws when a new measurement is added (five samples per second).
+  if(sampleDue)drawGraph();
   if(running)animationFrame=requestAnimationFrame(frame);
 }
 function startRun(){if(running)return;if(currentLab?.title==="Projectile Motion"){const a=currentLab.controls[1].value*Math.PI/180,uy=currentLab.controls[0].value*Math.sin(a),h=currentLab.controls[3].value,g=currentLab.controls[2].value,flight=(uy+Math.sqrt(uy*uy+2*g*h))/g;if(elapsed>=flight){elapsed=0;samples=[];}}running=true;lastFrame=0;$("runStatus").textContent="RUNNING";animationFrame=requestAnimationFrame(frame);}
